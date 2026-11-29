@@ -57,3 +57,24 @@ The app retains two workspace types: Customer and Garage. Garage navigation and 
 See [docs/WORKSHOP-WORKFLOWS.md](docs/WORKSHOP-WORKFLOWS.md) for the permission matrix and verification scope. The database tests run all migrations against isolated embedded PostgreSQL; no live customer database is used by `npm test`.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for boundaries, tenancy, migration decisions, and production hardening.
+
+## Project management
+
+Sprint planning, task assignments, defect triage, and milestone tracking are managed on the AutoCare Jira board:
+
+- **Jira Project Board:** https://autocare3.atlassian.net/jira/core/projects/AUT/summary
+- **Requirements & UML Artifacts:** [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) and [docs/DIAGRAMS.md](docs/DIAGRAMS.md)
+
+## References
+
+- **Next.js (App Router & Route Handlers):** Vercel Inc., *Next.js 16 Documentation*, https://nextjs.org/docs
+- **Supabase (Auth, Postgres RLS & Storage):** Supabase Inc., *Supabase Documentation*, https://supabase.com/docs
+- **Paystack (Transactions, Subaccounts & Subscriptions API):** Paystack, *Paystack Developer Documentation*, https://paystack.com/docs
+- **Safaricom Daraja (Lipa Na M-Pesa Online STK Push API):** Safaricom PLC, *Daraja 2.0 Developer Portal*, https://developer.safaricom.co.ke
+- **Vitest & PGlite (Unit & Embedded PostgreSQL Testing):** Vitest Team, *Vitest Documentation*, https://vitest.dev; ElectricSQL, *PGlite Embedded Postgres*, https://pglite.dev
+
+## Team reflections
+
+- **Database-enforced invariants over client trust:** Moving booking capacity locks, quote approval gates, stock deductions, and invoice issuance into transactional PostgreSQL RPCs with Row Level Security eliminated race conditions and ensured browser clients cannot bypass workshop rules.
+- **Deterministic testing with embedded Postgres:** Running all SQL migrations against embedded PGlite in `npm test` allowed the team to catch privilege regressions, stale-quote decisions, and double-settlement edge cases in CI without external database credentials.
+- **Idempotent payment reconciliation:** Integrating Kenyan payment channels (Paystack and M-Pesa Daraja) highlighted the importance of server-verified settlement and single-open-checkout reservations so network timeouts or duplicate callbacks never double-credit an invoice.
