@@ -22,9 +22,17 @@ type Form = z.infer<typeof authFormSchema>;
 
 type ErrorResponse = {
   error?: {
+    code?: string;
     message?: string;
     details?: { fieldErrors?: Record<string, string[]> };
   };
+};
+
+const duplicateConflictMessages: Partial<Record<keyof Form, string>> = {
+  email: "This email address is already registered.",
+  phone: "This mobile number is already registered.",
+  businessName: "This business name is already registered.",
+  shopName: "This shop name is already registered.",
 };
 
 const formFields = new Set<keyof Form>([
@@ -195,17 +203,46 @@ export function AuthForm({
       requiresEmailConfirmation?: boolean;
     };
     if (!response.ok) {
+      const message = result.error?.message ?? "Unable to continue";
+      let hasFieldErrors = false;
       for (const [field, messages] of Object.entries(
         result.error?.details?.fieldErrors ?? {},
       )) {
         if (formFields.has(field as keyof Form) && messages[0]) {
+          hasFieldErrors = true;
           setError(field as keyof Form, {
             type: "server",
             message: messages[0],
           });
         }
       }
-      setFormError(result.error?.message ?? "Unable to continue");
+      if (
+        !hasFieldErrors &&
+        submittedMode === "register" &&
+        (response.status === 409 || result.error?.code === "CONFLICT")
+      ) {
+        const lower = message.toLowerCase();
+        const duplicateFields: Array<keyof Form> = lower.includes("email")
+          ? ["email"]
+          : lower.includes("phone") || lower.includes("mobile")
+            ? ["phone"]
+            : lower.includes("shop")
+              ? ["shopName"]
+              : lower.includes("business")
+                ? ["businessName"]
+                : data.accountType === "garage"
+                  ? ["email", "phone", "businessName", "shopName"]
+                  : ["email", "phone"];
+        for (const field of duplicateFields) {
+          setError(field, {
+            type: "conflict",
+            message:
+              duplicateConflictMessages[field] ??
+              "This value is already in use.",
+          });
+        }
+      }
+      setFormError(message);
       return;
     }
     if (result.requiresEmailConfirmation) {

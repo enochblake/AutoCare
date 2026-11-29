@@ -145,16 +145,24 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     section ?? "",
     hasInvitation,
   );
+  const layoutThemeClass =
+    garage === null
+      ? "loading-layout"
+      : garage
+        ? "garage-layout"
+        : "customer-layout";
   return (
-    <div
-      className={`app-layout ${garage ? "garage-layout" : "customer-layout"}`}
-    >
+    <div className={`app-layout ${layoutThemeClass}`}>
       <aside className="sidebar">
         <Link href="/dashboard" aria-label="AutoCare" className="sidebar-brand">
           <Brand light />
         </Link>
         <div className="sidebar-kicker">
-          {garage ? roleLabel(role ?? "") : "YOUR AUTOCARE"}
+          {garage === null
+            ? "LOADING WORKSPACE"
+            : garage
+              ? roleLabel(role ?? "")
+              : "YOUR AUTOCARE"}
         </div>
         <nav className="side-nav" aria-label="Workspace navigation">
           {links.map(({ href, label, icon: Icon }) => (
@@ -186,9 +194,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <header className="topbar">
           <div>
             <span className="topbar-kicker">
-              {garage ? "AUTOCARE FOR GARAGES" : "AUTOCARE FOR DRIVERS"}
+              {garage === null
+                ? "AUTOCARE WORKSPACE"
+                : garage
+                  ? "AUTOCARE FOR GARAGES"
+                  : "AUTOCARE FOR DRIVERS"}
             </span>
-            <h1>{garage ? "Workshop" : "My garage"}</h1>
+            <h1>
+              {garage === null
+                ? "Loading…"
+                : garage
+                  ? "Workshop"
+                  : "My garage"}
+            </h1>
           </div>
           <div className="topbar-right">
             <span className="topbar-date">
@@ -198,7 +216,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 month: "long",
               })}
             </span>
-            <div className="topbar-avatar">{garage ? "G" : "C"}</div>
+            <div className="topbar-avatar">
+              {garage === null ? "…" : garage ? "G" : "C"}
+            </div>
           </div>
         </header>
         {error ? (
