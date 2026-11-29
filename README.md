@@ -58,6 +58,11 @@ See [docs/WORKSHOP-WORKFLOWS.md](docs/WORKSHOP-WORKFLOWS.md) for the permission 
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for boundaries, tenancy, migration decisions, and production hardening.
 
+## Containerization and migration artifacts
+
+- **Database migrations (`supabase/migrations/` vs `prisma/`):** Production schema, Row Level Security policies, and transactional RPCs live exclusively in `supabase/migrations/`. Any `prisma/` artifacts are retained strictly as a historical migration-comparison reference from early prototyping and are not used at runtime.
+- **Docker setup (`Dockerfile` and `docker-compose.yml`):** Containerization is provided via `Dockerfile` and `docker-compose.yml` for reproducible DevOps builds and containerized execution alongside Vercel deployments.
+
 ## Project management
 
 Sprint planning, task assignments, defect triage, and milestone tracking are managed on the AutoCare Jira board:
